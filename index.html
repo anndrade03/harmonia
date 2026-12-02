@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel Casa Harmonia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+
+:root{
+  --pri:#BD5070;--pri-esc:#9C3D5B;--pri-claro:#F8E3E9;--creme:#FFF8F8;--ouro:#C8A165;--vinho:#3B2230;
+  --texto:#2E2326;--suave:#76666A;--borda:#EEDDD6;--fundo:#FAF5F2;--verde:#1E8A4A;--verde-claro:#E3F5EA;
+  --amarelo:#A57A12;--amarelo-claro:#FCF1D3;--vermelho:#C0392B;--vermelho-claro:#FBE4E1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',sans-serif;background:var(--fundo);color:var(--texto);font-size:14px;line-height:1.55}
+h1,h2,h3{font-family:'Playfair Display',serif;line-height:1.25}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+img{display:block;max-width:100%}
+
+/* Botões e campos */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--pri);background:var(--pri);color:#fff;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;font-size:.86rem}
+.btn:hover{background:var(--pri-esc);border-color:var(--pri-esc)}
+.btn.sec{background:#fff;color:var(--pri-esc)}
+.btn.sec:hover{background:var(--pri-claro)}
+.btn.neutro{background:#fff;color:var(--texto);border-color:var(--borda)}
+.btn.neutro:hover{background:var(--creme)}
+.btn.perigo{background:#fff;color:var(--vermelho);border-color:#EBC1BB}
+.btn.perigo:hover{background:var(--vermelho-claro)}
+.btn.ok{background:var(--verde);border-color:var(--verde)}
+.btn.sm{padding:6px 11px;font-size:.78rem;border-radius:8px}
+.btn.ic{padding:7px 9px}
+.campo{display:flex;flex-direction:column;gap:5px}
+.campo label{font-weight:600;font-size:.8rem}
+.campo small{color:var(--suave);font-size:.74rem}
+input[type=text],input[type=url],input[type=number],input[type=password],input[type=email],input[type=search],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--borda);border-radius:10px;background:#fff;color:var(--texto)}
+textarea{resize:vertical;min-height:70px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);border-color:transparent}
+.grid-campos{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.grid-campos .largo{grid-column:1/-1}
+.grid-campos.tres{grid-template-columns:repeat(3,1fr)}
+.chave{position:relative;display:inline-block;width:42px;height:24px;flex-shrink:0}
+.chave input{opacity:0;width:0;height:0}
+.chave span{position:absolute;inset:0;background:#D9CDC8;border-radius:30px;transition:.2s;cursor:pointer}
+.chave span::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.chave input:checked+span{background:var(--verde)}
+.chave input:checked+span::before{transform:translateX(18px)}
+
+/* Login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,var(--pri-claro),var(--creme))}
+.login-box{background:#fff;border-radius:22px;padding:40px 34px;max-width:400px;width:100%;box-shadow:0 20px 50px rgba(156,61,91,.15);text-align:center}
+.login-box .marca{width:64px;height:64px;border-radius:18px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 16px}
+.login-box h1{font-size:1.6rem;margin-bottom:4px}
+.login-box p{color:var(--suave);margin-bottom:22px;font-size:.88rem}
+.login-box form{display:grid;gap:12px;text-align:left}
+.login-box .dica{font-size:.75rem;color:var(--suave);margin-top:16px;background:var(--creme);padding:8px 12px;border-radius:8px}
+.erro{color:var(--vermelho);font-size:.8rem;min-height:18px}
+
+/* Estrutura */
+#app{display:none;min-height:100vh}
+.lateral{position:fixed;top:0;left:0;bottom:0;width:250px;background:var(--vinho);color:#EAD7D2;display:flex;flex-direction:column;z-index:40;transition:transform .25s}
+.lateral .topo{padding:22px 20px;display:flex;gap:12px;align-items:center;border-bottom:1px solid rgba(255,255,255,.08)}
+.lateral .topo .marca{width:40px;height:40px;border-radius:12px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lateral .topo strong{font-family:'Playfair Display';color:#fff;font-size:1.05rem;display:block;line-height:1.1}
+.lateral .topo small{font-size:.68rem;opacity:.7;letter-spacing:1px;text-transform:uppercase}
+.lateral nav{flex:1;overflow:auto;padding:14px 12px}
+.lateral nav .grupo{font-size:.66rem;letter-spacing:1.5px;text-transform:uppercase;opacity:.5;padding:14px 10px 6px}
+.lateral nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;font-size:.87rem;opacity:.85;transition:.15s;margin-bottom:2px}
+.lateral nav a i{width:18px;text-align:center}
+.lateral nav a:hover{background:rgba(255,255,255,.06);opacity:1}
+.lateral nav a.ativo{background:var(--pri);color:#fff;opacity:1}
+.lateral nav a .badge{margin-left:auto;background:var(--ouro);color:#fff;font-size:.68rem;font-weight:700;padding:1px 8px;border-radius:20px}
+.lateral .rodape{padding:14px;border-top:1px solid rgba(255,255,255,.08);display:grid;gap:8px}
+.lateral .rodape .btn{width:100%}
+.lateral .rodape .btn.claro{background:rgba(255,255,255,.08);border-color:transparent;color:#fff}
+.conteudo{margin-left:250px;padding:28px 34px 60px;max-width:1300px}
+.barra-topo{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.barra-topo h1{font-size:1.75rem}
+.barra-topo p{color:var(--suave);font-size:.88rem}
+.barra-topo .acoes{display:flex;gap:8px;flex-wrap:wrap}
+.hamb{display:none;background:#fff;border:1px solid var(--borda);border-radius:10px;width:42px;height:42px;font-size:1.1rem;color:var(--pri-esc);cursor:pointer}
+.view{display:none}
+.view.ativo{display:block;animation:surgir .25s}
+@keyframes surgir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.caixa{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:22px;margin-bottom:20px}
+.caixa h2{font-size:1.15rem;margin-bottom:4px}
+.caixa>p.desc{color:var(--suave);font-size:.84rem;margin-bottom:16px}
+.cab-caixa{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.aviso{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;font-size:.84rem;margin-bottom:20px}
+.aviso i{margin-top:3px}
+.aviso.info{background:#EEF4FB;color:#2D5684}
+.aviso.alerta{background:var(--amarelo-claro);color:#7A5A0E}
+.aviso.ok{background:var(--verde-claro);color:#185F36}
+
+/* Visão geral */
+.cards-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px}
+.num{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:20px;display:flex;gap:14px;align-items:center;cursor:pointer;transition:.15s}
+.num:hover{border-color:var(--pri);box-shadow:0 8px 20px rgba(156,61,91,.1)}
+.num .ic{width:48px;height:48px;border-radius:14px;background:var(--pri-claro);color:var(--pri-esc);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.num strong{font-size:1.6rem;display:block;line-height:1}
+.num span{font-size:.78rem;color:var(--suave)}
+.atalhos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.atalho{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--borda);border-radius:12px;cursor:pointer;background:#fff;text-align:left;transition:.15s}
+.atalho:hover{border-color:var(--pri);background:var(--creme)}
+.atalho i{color:var(--pri-esc);font-size:1.1rem;width:22px}
+.atalho b{display:block;font-size:.86rem}
+.atalho small{color:var(--suave);font-size:.75rem}
+.passos{counter-reset:p;display:grid;gap:10px}
+.passos li{list-style:none;display:flex;gap:12px;align-items:flex-start;font-size:.86rem}
+.passos li::before{counter-increment:p;content:counter(p);width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;flex-shrink:0}
+
+/* Tabelas */
+.filtros-tab{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.filtros-tab input[type=search]{flex:1;min-width:200px}
+.filtros-tab select{width:auto;min-width:180px}
+.tabela-wrap{overflow-x:auto;border:1px solid var(--borda);border-radius:12px}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:var(--creme);text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:var(--suave);padding:11px 12px;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--borda);vertical-align:middle;font-size:.85rem}
+tr:hover td{background:#FFFCFA}
+td .mini{width:52px;height:52px;border-radius:10px;overflow:hidden;background:var(--pri-claro)}
+td .mini img{width:100%;height:100%;object-fit:cover}
+td .nome{font-weight:600}
+td .sub{color:var(--suave);font-size:.75rem}
+td.acoes-td{white-space:nowrap;text-align:right}
+td.acoes-td .btn{margin-left:4px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.pill.verde{background:var(--verde-claro);color:var(--verde)}
+.pill.amarelo{background:var(--amarelo-claro);color:var(--amarelo)}
+.pill.vermelho{background:var(--vermelho-claro);color:var(--vermelho)}
+.pill.cinza{background:#F0EBE9;color:var(--suave)}
+.pill.salmao{background:var(--pri-claro);color:var(--pri-esc)}
+.vazio{text-align:center;padding:40px;color:var(--suave)}
+.vazio i{font-size:1.8rem;color:var(--pri);margin-bottom:8px;display:block}
+.seg-mod{display:inline-flex;background:var(--creme,#FFF8F8);border:1px solid var(--borda);border-radius:999px;padding:4px;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+.seg-mod button{border:0;background:none;border-radius:999px;padding:8px 16px;font-weight:600;color:var(--suave);cursor:pointer;display:flex;align-items:center;gap:8px}
+.seg-mod button.ativo{background:var(--pri-esc,#9C3D5B);color:#fff}
+.seg-mod button .pill{font-size:.72rem}
+.abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid var(--borda);padding-bottom:0}
+.abas button{background:none;border:none;padding:10px 16px;cursor:pointer;font-weight:500;color:var(--suave);border-bottom:2px solid transparent;margin-bottom:-1px}
+.abas button.ativo{color:var(--pri-esc);border-color:var(--pri);font-weight:600}
+.abas button .pill{margin-left:6px}
+
+/* Conteúdo (textos e seções) */
+.secao-ed{background:#fff;border:1px solid var(--borda);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.secao-ed.oculta{opacity:.6}
+.secao-ed>header{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;user-select:none}
+.secao-ed>header .tit{flex:1}
+.secao-ed>header b{display:block;font-size:.92rem}
+.secao-ed>header small{color:var(--suave);font-size:.74rem}
+.secao-ed>header .seta{transition:.2s;color:var(--suave)}
+.secao-ed.aberta>header .seta{transform:rotate(180deg)}
+.secao-ed .corpo{display:none;padding:4px 18px 18px;border-top:1px solid var(--borda)}
+.secao-ed.aberta .corpo{display:grid;gap:14px;padding-top:16px}
+.vis{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--suave)}
+.campo-texto label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.campo-texto label .alt{font-size:.68rem;color:var(--pri-esc);background:var(--pri-claro);padding:1px 8px;border-radius:10px;font-weight:600}
+.campo-texto .restaurar{font-size:.72rem;color:var(--pri-esc);cursor:pointer;background:none;border:none;text-decoration:underline}
+
+/* Imagens */
+.grade-img{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.img-card{background:#fff;border:1px solid var(--borda);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.img-card .prev{height:140px;background:var(--pri-claro);position:relative}
+.img-card .prev img{width:100%;height:100%;object-fit:cover}
+.img-card .prev .pill{position:absolute;top:8px;left:8px}
+.img-card .info{padding:12px;display:grid;gap:8px;flex:1}
+.img-card b{font-size:.82rem}
+.img-card .bts{display:flex;gap:6px;flex-wrap:wrap}
+.ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#9C3D5B;font-size:.72rem;text-align:center;padding:8px;flex-direction:column;gap:6px}
+
+/* Cores */
+.cores{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cor{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--borda);border-radius:12px}
+.cor input[type=color]{width:52px;height:44px;border:none;border-radius:10px;cursor:pointer;background:none;padding:0}
+.cor b{display:block;font-size:.84rem}
+.cor small{color:var(--suave);font-size:.72rem}
+.presets{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.preset{display:flex;gap:8px;align-items:center;padding:8px 12px;border:1px solid var(--borda);border-radius:10px;cursor:pointer;background:#fff;font-size:.8rem}
+.preset:hover{border-color:var(--pri)}
+.preset span{display:flex}
+.preset i{width:16px;height:16px;border-radius:50%;display:block;margin-left:-4px;border:2px solid #fff}
+.previa-cores{margin-top:18px;border-radius:14px;overflow:hidden;border:1px solid var(--borda)}
+.previa-cores .h{padding:18px;color:#fff;font-family:'Playfair Display';font-size:1.2rem}
+.previa-cores .m{padding:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.previa-cores .f{padding:12px 16px;color:#fff;font-size:.78rem}
+.logo-prev{width:160px;height:90px;border:2px dashed var(--borda);border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--creme);overflow:hidden}
+.logo-prev img{max-height:80px;max-width:150px;object-fit:contain}
+
+/* Serviços */
+.aviso-demo{margin-top:14px;background:#FFF8E6;border:1px solid #F1D9A0;border-radius:12px;padding:12px;font-size:.8rem;display:grid;gap:6px;color:#6B5420}
+.aviso-demo button{text-align:left;background:#fff;border:1px solid #F1D9A0;border-radius:8px;padding:7px 10px;cursor:pointer;font-size:.78rem;color:#4a3b17}
+.aviso-demo button:hover{border-color:#C8A165}
+.faixa-demo{position:fixed;right:16px;bottom:16px;z-index:90;background:#3B2230;color:#fff;border-radius:999px;padding:8px 10px 8px 16px;font-size:.78rem;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.faixa-demo button{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.75rem}
+@media(max-width:700px){.faixa-demo{left:16px;right:16px;border-radius:14px;flex-wrap:wrap}}
+.perms-usu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.perms-usu.desligado{opacity:.45}
+.grupo-perm{display:grid;gap:6px;align-content:start;border:1px solid var(--borda);border-radius:10px;padding:10px}
+.grupo-perm b{font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;color:var(--suave)}
+.modelos-usu{display:flex;gap:6px;align-items:center;font-size:.8rem;color:var(--suave);flex-wrap:wrap}
+.master-linha{border:1px solid var(--borda);border-radius:10px;padding:10px}
+.master-linha small{display:block;color:var(--suave);font-size:.75rem}
+.chips-mod{display:flex;gap:4px;flex-wrap:wrap}
+@media(max-width:700px){.perms-usu{grid-template-columns:1fr}}
+.passos-planilha{margin-top:14px;font-size:.86rem}
+.passos-planilha summary{cursor:pointer;color:var(--pri-esc);font-weight:600}
+.passos-planilha ol{margin:10px 0 10px 20px;display:grid;gap:6px}
+.interesse-ed{display:grid;grid-template-columns:1fr 240px auto;gap:10px;align-items:center;border:1px solid var(--borda);border-radius:10px;padding:10px;margin-bottom:8px}
+@media(max-width:700px){.interesse-ed{grid-template-columns:1fr}}
+.espec{display:block;font-size:.74rem;color:var(--pri-esc);margin-top:3px}
+.espec::before{content:"\f065";font-family:"Font Awesome 6 Free";font-weight:900;margin-right:5px}
+.check-linha{display:flex;gap:8px;align-items:center;font-size:.88rem;cursor:pointer}
+.grade-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.item-lista{border:1px solid var(--borda);border-radius:12px;overflow:hidden;background:#fff}
+.item-lista .prev{height:110px;background:var(--pri-claro);display:flex;align-items:center;justify-content:center}
+.item-lista .prev img{width:100%;height:100%;object-fit:cover}
+.item-lista.logo .prev img{object-fit:contain;padding:10px}
+.item-lista .info{padding:8px;display:grid;gap:6px}
+.item-lista .bts{display:flex;gap:4px;justify-content:space-between}
+.banner-ed{display:grid;grid-template-columns:280px 1fr;gap:16px;border:1px solid var(--borda);border-radius:14px;padding:14px;margin-bottom:12px;background:#fff}
+.banner-ed.inativo{opacity:.6}
+.banner-ed .prev{position:relative;height:150px;border-radius:10px;overflow:hidden;background:var(--pri-claro)}
+.banner-ed .prev img{width:100%;height:100%;object-fit:cover}
+.banner-ed .prev .txt{position:absolute;inset:0;background:linear-gradient(90deg,rgba(46,35,38,.8),rgba(46,35,38,.2));color:#fff;padding:14px;font-size:.78rem;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.banner-ed .prev .txt b{font-family:'Playfair Display',serif;font-size:1.05rem;line-height:1.2}
+.banner-ed .prev .txt b span{color:#F6C3D2}
+.banner-ed .campos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.banner-ed .campos .largo{grid-column:1/-1}
+.banner-ed .rod{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.menu-ed{display:grid;grid-template-columns:auto 1fr 1fr auto auto;gap:10px;align-items:start;border:1px solid var(--borda);border-radius:12px;padding:12px;margin-bottom:8px;background:#fff}
+.menu-ed .pag{font-size:.75rem;color:var(--suave);margin-top:2px}
+.menu-ed details{grid-column:2/4;font-size:.85rem}
+.menu-ed details summary{cursor:pointer;color:var(--pri-esc);font-weight:600}
+.menu-ed details .campo{margin-top:8px}
+.form-grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grade .largo{grid-column:1/-1}
+.mini-capa{width:90px;height:56px;border-radius:8px;overflow:hidden;background:var(--pri-claro)}
+.mini-capa img{width:100%;height:100%;object-fit:cover}
+@media(max-width:900px){.banner-ed{grid-template-columns:1fr}.banner-ed .campos,.form-grade{grid-template-columns:1fr}.menu-ed{grid-template-columns:1fr auto}.menu-ed>*{grid-column:auto}.menu-ed details{grid-column:1/-1}}
+.serv-linha{display:grid;grid-template-columns:70px 200px 1fr 2fr auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--borda);border-radius:12px;margin-bottom:8px;background:#fff}
+.serv-linha .mini{width:70px;height:56px;border-radius:8px;overflow:hidden;background:var(--pri-claro)}
+.serv-linha .mini img{width:100%;height:100%;object-fit:cover}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(46,35,38,.55);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:30px 16px;overflow:auto}
+.modal.ativo{display:flex}
+.modal-box{background:#fff;border-radius:18px;max-width:860px;width:100%;padding:26px;position:relative;animation:surgir .2s}
+.modal-box.peq{max-width:460px}
+.modal-box h2{font-size:1.3rem;margin-bottom:16px}
+.fechar{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:none;background:var(--creme);cursor:pointer;color:var(--suave)}
+.form-prod{display:grid;grid-template-columns:240px 1fr;gap:22px}
+.form-prod .foto-prev{height:200px;border-radius:12px;overflow:hidden;background:var(--pri-claro);margin-bottom:10px}
+.form-prod .foto-prev img{width:100%;height:100%;object-fit:cover}
+.form-prod .ft{display:grid;gap:8px}
+.sep{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--suave);font-weight:600;grid-column:1/-1;margin-top:6px;padding-top:12px;border-top:1px solid var(--borda)}
+.rodape-modal{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--borda)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--texto);color:#fff;padding:12px 20px;border-radius:30px;z-index:200;display:none;font-size:.85rem;max-width:90%;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.armazenamento{height:8px;background:var(--creme);border-radius:10px;overflow:hidden;margin:8px 0}
+.armazenamento div{height:100%;background:var(--pri);border-radius:10px}
+.veu-menu{display:none}
+.usuario-atual{display:flex;gap:10px;align-items:center;padding:4px 4px 10px;font-size:.8rem}
+.usuario-atual .av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0}
+.usuario-atual b{display:block;color:#fff;font-size:.84rem}
+.usuario-atual small{opacity:.7}
+.perfis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.perfil{border:1px solid var(--borda);border-radius:14px;padding:18px;background:#fff}
+.perfil h3{font-size:1.02rem;margin:8px 0 6px}
+.perfil ul{list-style:none;font-size:.8rem;color:var(--suave);display:grid;gap:4px}
+.perfil li i{width:16px;color:var(--verde)}
+.perfil li.nao i{color:#C9B8B2}
+.perfil li.nao{opacity:.45;text-decoration:line-through}
+.senha-box{display:flex;gap:8px}
+.senha-box input{font-family:monospace;font-size:1rem;letter-spacing:1px}
+.msg-login{background:var(--creme);border:1px dashed var(--borda);border-radius:10px;padding:12px 14px;font-size:.82rem;white-space:pre-line;color:var(--texto);margin-top:12px}
+
+@media(max-width:1100px){.cards-num{grid-template-columns:repeat(2,1fr)}.atalhos{grid-template-columns:1fr 1fr}.cores{grid-template-columns:1fr 1fr}.serv-linha{grid-template-columns:60px 1fr;}.serv-linha>*:nth-child(n+3){grid-column:1/-1}}
+@media(max-width:860px){
+  .perfis{grid-template-columns:1fr}
+  .lateral{transform:translateX(-100%)}
+  .lateral.aberta{transform:none}
+  .veu-menu.ativo{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:35}
+  .conteudo{margin-left:0;padding:18px 16px 60px}
+  .hamb{display:inline-flex;align-items:center;justify-content:center}
+  .barra-topo{gap:10px}
+  .barra-topo h1{font-size:1.4rem}
+  .grid-campos,.grid-campos.tres,.form-prod{grid-template-columns:1fr}
+  .atalhos,.cores{grid-template-columns:1fr}
+  .cards-num{grid-template-columns:1fr 1fr;gap:10px}
+  .num{padding:14px}
+  .num .ic{width:40px;height:40px}
+  .tabela-esconde{display:none}
+}
+
+.tit-v{display:flex;gap:12px;align-items:center}
+
+/* ---- Produção ---- */
+.usuario-atual{display:flex;gap:10px;align-items:center;padding:4px 4px 10px;font-size:.8rem}
+.usuario-atual .av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0}
+.usuario-atual b{display:block;color:#fff;font-size:.84rem}
+.usuario-atual small{opacity:.7}
+.perfis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.perfil{border:1px solid var(--borda);border-radius:14px;padding:18px;background:#fff}
+.perfil h3{font-size:1rem;margin:8px 0 6px}
+.perfil ul{list-style:none;font-size:.8rem;color:var(--suave);display:grid;gap:4px}
+.perfil li i{width:16px;color:var(--verde)}
+.perfil li.nao{opacity:.45;text-decoration:line-through}
+.perfil li.nao i{color:#C9B8B2}
+.senha-box{display:flex;gap:8px}
+.senha-box input{font-family:monospace;font-size:1rem;letter-spacing:1px}
+.msg-login{background:var(--creme);border:1px dashed var(--borda);border-radius:10px;padding:12px 14px;font-size:.82rem;white-space:pre-line;color:var(--texto);margin-top:12px}
+.carregando{text-align:center;padding:40px;color:var(--suave)}
+.vis-flags{display:flex;gap:4px;flex-wrap:wrap}
+.vis-flags .pill{font-size:.66rem;padding:2px 8px}
+.modal-box.grande{max-width:1180px}
+.prod-ed{display:grid;grid-template-columns:250px 1fr;gap:22px}
+.prod-ed>*{min-width:0}
+.prod-ed .lado{display:grid;gap:10px;align-content:start}
+.imgs-ed{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.imgs-ed .im{position:relative;height:72px;border-radius:10px;overflow:hidden;background:var(--pri-claro);border:2px solid transparent}
+.imgs-ed .im:first-child{border-color:var(--pri)}
+.imgs-ed .im img{width:100%;height:100%;object-fit:cover}
+.imgs-ed .im button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:.7rem;cursor:pointer}
+.checks{display:grid;gap:8px;padding:12px;border:1px solid var(--borda);border-radius:12px}
+.checks label{display:flex;gap:8px;align-items:center;font-size:.86rem;cursor:pointer}
+.checks input{accent-color:var(--pri)}
+.var-wrap{overflow-x:auto;border:1px solid var(--borda);border-radius:12px;margin-top:6px}
+.var-tab{width:100%;border-collapse:collapse;min-width:980px}
+.var-tab th{position:sticky;top:0;font-size:.66rem;padding:8px 6px;background:var(--creme)}
+.var-tab td{padding:4px;border-top:1px solid var(--borda)}
+.var-tab input{padding:7px 8px;border-radius:8px;font-size:.82rem;min-width:62px}
+.var-tab input.op{min-width:110px}
+.var-tab input.sku{min-width:110px;font-family:monospace;font-size:.78rem}
+.var-tab td.c{text-align:center}
+.gerador{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:8px;align-items:end;background:var(--creme);border-radius:12px;padding:12px;margin-top:10px}
+.faixas-ed{margin-top:10px}
+.faixas-ed .linha{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin-bottom:6px}
+.resumo-imp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.resumo-imp div{background:var(--creme);border-radius:12px;padding:12px;text-align:center}
+.resumo-imp b{display:block;font-size:1.4rem;color:var(--pri-esc)}
+.resumo-imp small{color:var(--suave);font-size:.74rem}
+.lista-erros{max-height:220px;overflow:auto;background:var(--vermelho-claro);color:#8a2a1f;border-radius:10px;padding:10px 14px;font-size:.8rem;margin:8px 0}
+.lista-erros.aviso{background:var(--amarelo-claro);color:#7A5A0E}
+.lista-erros li{margin-left:16px;margin-bottom:3px}
+.arquivos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.arquivo{border:1px solid var(--borda);border-radius:12px;overflow:hidden;background:#fff;font-size:.74rem}
+.arquivo .t{height:100px;background:var(--pri-claro)}
+.arquivo .t img{width:100%;height:100%;object-fit:cover}
+.arquivo .n{padding:8px;word-break:break-all;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.solta{border:2px dashed var(--borda);border-radius:14px;padding:30px;text-align:center;color:var(--suave);cursor:pointer;transition:.15s;background:#fff}
+.solta.sobre,.solta:hover{border-color:var(--pri);background:var(--creme)}
+.solta i{font-size:2rem;color:var(--pri);display:block;margin-bottom:8px}
+.chave-api{font-family:monospace;background:var(--vinho);color:#fff;padding:12px 14px;border-radius:10px;word-break:break-all;font-size:.86rem;margin:10px 0}
+.doc-api{font-size:.82rem}
+.doc-api code{background:var(--creme);padding:2px 6px;border-radius:6px;font-size:.78rem}
+.doc-api td{font-size:.8rem}
+.ped-itens td{font-size:.82rem}
+@media(max-width:860px){.perfis,.resumo-imp{grid-template-columns:1fr 1fr}.prod-ed{grid-template-columns:1fr}.gerador{grid-template-columns:1fr}.faixas-ed .linha{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <div class="login-box">
+    <div class="marca"><i class="fa-solid fa-house-chimney"></i></div>
+    <h1>Painel Casa Harmonia</h1>
+    <p>Gerencie produtos, revendedores, pedidos e o conteúdo do site.</p>
+    <form onsubmit="entrar(event)">
+      <div class="campo"><label>E-mail</label><input type="email" id="usuario" autocomplete="username" required autocapitalize="off" spellcheck="false"></div>
+      <div class="campo"><label>Senha</label><input type="password" id="senha" autocomplete="current-password" required></div>
+      <div class="erro" id="erroLogin"></div>
+      <div class="aviso-demo" id="avisoDemo" hidden></div>
+      <button class="btn" type="submit" id="btEntrar"><i class="fa-solid fa-right-to-bracket"></i> Entrar</button>
+    </form>
+    <div class="dica"><i class="fa-solid fa-lock"></i> Acesso restrito à equipe Casa Harmonia. Esqueceu a senha? Peça ao administrador para redefinir.</div>
+  </div>
+</div>
+
+<!-- ============ PAINEL ============ -->
+<div id="app">
+  <div class="veu-menu" id="veuMenu" onclick="menu(false)"></div>
+  <aside class="lateral" id="lateral">
+    <div class="topo"><div class="marca"><i class="fa-solid fa-house-chimney"></i></div><div><strong>Casa Harmonia</strong><small>Painel administrativo</small></div></div>
+    <nav>
+      <a href="#geral" data-v="geral"><i class="fa-solid fa-gauge"></i> Visão geral</a>
+      <div class="grupo">Catálogo</div>
+      <a href="#produtos" data-v="produtos"><i class="fa-solid fa-box-open"></i> Produtos</a>
+      <a href="#imagensprod" data-v="imagensprod"><i class="fa-solid fa-photo-film"></i> Imagens dos produtos</a>
+      <a href="#categorias" data-v="categorias"><i class="fa-solid fa-tags"></i> Categorias</a>
+      <div class="grupo">Revenda</div>
+      <a href="#revendedores" data-v="revendedores"><i class="fa-solid fa-store"></i> Revendedores <span class="badge" id="badgePend" style="display:none"></span></a>
+      <a href="#pedidos" data-v="pedidos"><i class="fa-solid fa-cart-shopping"></i> Pedidos <span class="badge" id="badgePed" style="display:none"></span></a>
+      <div class="grupo">Site</div>
+      <a href="#banners" data-v="banners"><i class="fa-solid fa-panorama"></i> Banners</a>
+      <a href="#menu" data-v="menu"><i class="fa-solid fa-bars"></i> Menu e páginas</a>
+      <a href="#conteudo" data-v="conteudo"><i class="fa-solid fa-pen-to-square"></i> Textos e seções</a>
+      <a href="#inicio" data-v="inicio"><i class="fa-solid fa-house"></i> Galeria, depoimentos e vídeo</a>
+      <a href="#imagens" data-v="imagens"><i class="fa-solid fa-images"></i> Imagens do site</a>
+      <a href="#calculadora" data-v="calculadora"><i class="fa-solid fa-calculator"></i> Calculadora</a>
+      <a href="#contato" data-v="contato"><i class="fa-solid fa-address-book"></i> Contato, redes e rodapé</a>
+      <a href="#aparencia" data-v="aparencia"><i class="fa-solid fa-palette"></i> Marca, logo e cores</a>
+      <div class="grupo">Sistema</div>
+      <a href="#integracoes" data-v="integracoes"><i class="fa-solid fa-plug"></i> Integrações (ERP)</a>
+      <a href="#rastreamento" data-v="rastreamento"><i class="fa-solid fa-chart-line"></i> Rastreamento</a>
+      <a href="#usuarios" data-v="usuarios"><i class="fa-solid fa-users-gear"></i> Usuários e permissões</a>
+      <a href="#backup" data-v="backup"><i class="fa-solid fa-shield-halved"></i> Backup</a>
+      <a href="#config" data-v="config"><i class="fa-solid fa-user-gear"></i> Minha conta</a>
+    </nav>
+    <div class="rodape">
+      <div class="usuario-atual" id="usuarioAtual"></div>
+      <a class="btn" href="./" id="linkVerSite" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ver site</a>
+      <button class="btn claro" onclick="sairPainel()"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
+    </div>
+  </aside>
+
+  <main class="conteudo">
+    <!-- VISÃO GERAL -->
+    <section class="view" id="v-geral">
+      <div class="barra-topo"><div class="tit-v"><div><h1 id="ola">Olá!</h1><p>Resumo do site Casa Harmonia Decorações.</p></div></div></div>
+      <div class="cards-num" id="numeros"></div>
+      <div class="caixa" id="caixaPendentes" data-p="revendedores"></div>
+      <div class="caixa">
+        <h2>Atalhos</h2><p class="desc">O que você mais vai usar no dia a dia.</p>
+        <div class="atalhos">
+          <button class="atalho" data-p="produtos" onclick="novoProduto()"><i class="fa-solid fa-plus"></i><div><b>Cadastrar produto</b><small>Com variações e preços</small></div></button>
+          <button class="atalho" data-p="produtos" onclick="ir('produtos');setTimeout(()=>document.getElementById('arqPlanilha').click(),50)"><i class="fa-solid fa-file-import"></i><div><b>Importar planilha</b><small>Cadastro em massa</small></div></button>
+          <button class="atalho" data-p="imagensprod" onclick="ir('imagensprod')"><i class="fa-solid fa-photo-film"></i><div><b>Enviar imagens</b><small>Fotos dos produtos</small></div></button>
+          <button class="atalho" data-p="revendedores" onclick="ir('revendedores')"><i class="fa-solid fa-user-check"></i><div><b>Aprovar revendedores</b><small>Criar login e liberar</small></div></button>
+          <button class="atalho" data-p="pedidos" onclick="ir('pedidos')"><i class="fa-solid fa-cart-shopping"></i><div><b>Pedidos</b><small>Atacado e dropshipping</small></div></button>
+          <button class="atalho" data-p="conteudo" onclick="ir('conteudo')"><i class="fa-solid fa-pen"></i><div><b>Editar textos</b><small>Títulos, descrições e botões</small></div></button>
+          <button class="atalho" data-p="banners" onclick="ir('banners')"><i class="fa-solid fa-panorama"></i><div><b>Trocar banners</b><small>Carrossel da página inicial</small></div></button>
+          <button class="atalho" data-p="categorias" onclick="ir('categorias')"><i class="fa-solid fa-tags"></i><div><b>Categorias</b><small>Linhas de produto do site</small></div></button>
+          <button class="atalho" data-p="menu" onclick="ir('menu')"><i class="fa-solid fa-bars"></i><div><b>Menu e páginas</b><small>Nomes, ordem e visibilidade</small></div></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUTOS -->
+    <section class="view" id="v-produtos">
+      <div class="barra-topo">
+        <div class="tit-v"><div><h1>Produtos</h1><p>Catálogo da vitrine, da Revenda Atacado e do Dropshipping.</p></div></div>
+        <div class="acoes">
+          <a class="btn neutro" href="planilha/modelo-cadastro-produtos.xlsx" download><i class="fa-solid fa-table"></i> Modelo</a>
+          <button class="btn neutro" onclick="document.getElementById('arqPlanilha').click()"><i class="fa-solid fa-file-import"></i> Importar</button>
+          <button class="btn neutro" onclick="exportarPlanilha()"><i class="fa-solid fa-file-export"></i> Exportar</button>
+          <button class="btn" onclick="novoProduto()"><i class="fa-solid fa-plus"></i> Novo produto</button>
+        </div>
+      </div>
+      <div class="caixa">
+        <div class="filtros-tab">
+          <input type="search" id="buscaProd" placeholder="Buscar por nome ou SKU...">
+          <select id="catProd"></select>
+          <select id="visProd"><option value="">Onde aparece: todos</option><option value="vitrine">Na vitrine</option><option value="atacado">No atacado</option><option value="dropshipping">No dropshipping</option></select>
+          <select id="statusProd"><option value="">Situação: todos</option><option value="ativo">Ativos</option><option value="inativo">Ocultos</option><option value="sempreco">Com variação sem preço</option><option value="semimg">Sem imagem</option></select>
+        </div>
+        <div class="tabela-wrap"><table>
+          <thead><tr><th></th><th>Produto</th><th class="tabela-esconde">Categoria</th><th>Variações</th><th>Preços (atacado / drop)</th><th class="tabela-esconde">Onde aparece</th><th>Ativo</th><th></th></tr></thead>
+          <tbody id="tbProdutos"><tr><td colspan="8"><div class="carregando">Carregando...</div></td></tr></tbody>
+        </table></div>
+        <div style="margin-top:12px;color:var(--suave);font-size:.8rem" id="rodProdutos"></div>
+      </div>
+    </section>
+
+    <!-- IMAGENS DOS PRODUTOS -->
+    <section class="view" id="v-imagensprod">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Imagens dos produtos</h1><p>Envie as fotos e use o nome do arquivo na planilha (coluna Imagens).</p></div></div></div>
+      <div class="caixa">
+        <label class="solta" id="soltaImgs"><i class="fa-solid fa-cloud-arrow-up"></i><b>Clique ou arraste as fotos aqui</b><br><small>JPG, PNG ou WEBP. Padrão das fotos de produto: 1200 × 1200 px (máximo) · até 250 KB. Cada foto é ajustada automaticamente a esse padrão.</small>
+          <input type="file" id="arqImgsProd" accept="image/*" multiple hidden></label>
+        <div id="progressoImgs" style="margin-top:12px;font-size:.84rem;color:var(--suave)"></div>
+      </div>
+      <div class="caixa" id="faltando"></div>
+      <div class="caixa"><div class="cab-caixa"><h2>Arquivos enviados</h2><input type="search" id="buscaArq" placeholder="Buscar arquivo..." style="max-width:260px"></div><div class="arquivos" id="listaArqs"></div></div>
+    </section>
+
+    <!-- CATEGORIAS -->
+    <section class="view" id="v-categorias">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Categorias</h1><p>Cada categoria vira uma linha de produto no site (página Produtos e destaques da página inicial). Também são usadas nos filtros e na geração automática de SKU.</p></div></div></div>
+      <div class="caixa">
+        <form class="filtros-tab" onsubmit="addCategoria(event)"><input type="text" id="novaCat" placeholder="Nome da nova categoria" required style="flex:2"><input type="text" id="novoPref" placeholder="Prefixo SKU (ex.: PP)" maxlength="4" required style="flex:1;text-transform:uppercase"><button class="btn"><i class="fa-solid fa-plus"></i> Adicionar</button></form>
+        <div class="tabela-wrap"><table><thead><tr><th>Ordem</th><th>Foto</th><th>Categoria</th><th>Prefixo SKU</th><th>Produtos</th><th>No site</th><th title="Destaque na página inicial">Destaque início</th><th>Ativa</th><th></th></tr></thead><tbody id="tbCats"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- REVENDEDORES -->
+    <section class="view" id="v-revendedores">
+      <div class="barra-topo">
+        <div class="tit-v"><div><h1>Revendedores e cadastros</h1><p>Cadastros feitos no site (nome, telefone, CPF/CNPJ e área de interesse) e revendedores cadastrados pela equipe. O login com senha é necessário só para o Portal de Pedidos do dropshipping.</p></div></div>
+        <div class="acoes"><button class="btn neutro" onclick="exportarRevendedores()"><i class="fa-solid fa-file-export"></i> Exportar lista</button><button class="btn" onclick="novoRevendedor()"><i class="fa-solid fa-user-plus"></i> Novo revendedor</button></div>
+      </div>
+      <div class="caixa">
+        <div class="cab-caixa">
+          <div><h2>Liberação dos preços</h2><p class="desc" style="margin:0">Na hora: o cliente vê os preços assim que termina o cadastro (padrão). Após aprovação: a equipe aprova cada cadastro antes.</p></div>
+          <label class="vis" style="font-size:.86rem;color:var(--texto)"><span>Após aprovação</span><span class="chave"><input type="checkbox" id="aprovAuto" onchange="mudarAprovacao(this.checked)"><span></span></span><span>Na hora</span></label>
+        </div>
+        <div class="cab-caixa" style="margin:18px 0 0;padding-top:16px;border-top:1px solid var(--borda)">
+          <div><h2>Pedido mínimo da Revenda Atacado</h2><p class="desc" style="margin:0">Conferido no servidor no momento do pedido.</p></div>
+          <div style="display:flex;gap:8px;align-items:center"><span>R$</span><input type="text" id="pedMin" inputmode="decimal" style="width:120px"><button class="btn sm" onclick="salvarMinimo()">Salvar</button></div>
+        </div>
+        <div class="cab-caixa" style="margin:18px 0 0;padding-top:16px;border-top:1px solid var(--borda)">
+          <div><h2>Pedido mínimo dos Personalizados</h2><p class="desc" style="margin:0">Aparece na página Personalizados, no formulário de orçamento e na mensagem do WhatsApp. Use 0 para não ter mínimo.</p></div>
+          <div style="display:flex;gap:8px;align-items:center"><span>R$</span><input type="text" id="pedMinPers" inputmode="decimal" style="width:120px"><button class="btn sm" onclick="salvarMinimoPers()">Salvar</button></div>
+        </div>
+        <div class="cab-caixa" style="margin:18px 0 0;padding-top:16px;border-top:1px solid var(--borda)">
+          <div><h2>Planilha do Google</h2><p class="desc" style="margin:0" id="infoPlanilha">Cada cadastro do site é enviado para a planilha.</p></div>
+          <button class="btn neutro sm" onclick="reenviarPlanilha()"><i class="fa-solid fa-rotate"></i> Reenviar pendentes</button>
+        </div>
+      </div>
+      <div class="caixa">
+        <div class="cab-caixa"><div><h2>Áreas de interesse do cadastro</h2><p class="desc" style="margin:0">Opções que o cliente escolhe no cadastro do site. Para cada uma, defina quais preços são liberados.</p></div>
+          <div style="display:flex;gap:8px"><button class="btn neutro" onclick="addInteresse()"><i class="fa-solid fa-plus"></i> Nova opção</button><button class="btn" onclick="salvarInteresses()"><i class="fa-solid fa-floppy-disk"></i> Salvar</button></div></div>
+        <div id="listaInteresses"></div>
+      </div>
+      <div class="caixa">
+        <div class="abas" id="abasRev"></div>
+        <div class="filtros-tab"><input type="search" id="buscaRev" placeholder="Buscar por nome, telefone, CPF/CNPJ, interesse ou e-mail..."><select id="modRev"><option value="">Todas as modalidades</option><option value="atacado">Revenda Atacado</option><option value="dropshipping">Dropshipping</option></select></div>
+        <div class="tabela-wrap"><table>
+          <thead><tr><th>Cliente</th><th>Preços liberados</th><th class="tabela-esconde">CPF/CNPJ</th><th>Contato</th><th class="tabela-esconde">Cadastro</th><th>Status</th><th></th></tr></thead>
+          <tbody id="tbRev"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- PEDIDOS -->
+    <section class="view" id="v-pedidos">
+      <div class="barra-topo">
+        <div class="tit-v"><div><h1>Pedidos</h1><p>Pedidos da Revenda Atacado (site) e do Dropshipping (Portal de Pedidos), em listas separadas. Os ERPs integrados também leem e atualizam estes pedidos.</p></div></div>
+        <div class="acoes"><button class="btn neutro" onclick="exportarPedidos()"><i class="fa-solid fa-file-export"></i> Exportar</button></div>
+      </div>
+      <div class="caixa">
+        <div class="seg-mod" id="modPed"></div>
+        <div class="abas" id="abasPed"></div>
+        <div class="tabela-wrap"><table><thead><tr><th>Nº</th><th>Revendedor</th><th>Itens</th><th>Total</th><th class="tabela-esconde">Data</th><th>Situação</th><th></th></tr></thead><tbody id="tbPed"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- TEXTOS E SEÇÕES -->
+    <section class="view" id="v-conteudo">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Textos e seções</h1><p>Edite os textos de cada página e escolha quais seções aparecem. As alterações vão ao ar ao salvar.</p></div></div>
+        <div class="acoes"><input type="search" id="buscaTexto" placeholder="Buscar texto..." style="width:240px"></div></div>
+      <div class="aviso info"><i class="fa-solid fa-circle-info"></i><div>Para mostrar os pedidos mínimos configurados em <a href="#revendedores">Revendedores</a>, escreva <code>{minimo_atacado}</code> ou <code>{minimo_personalizados}</code> no texto. O site troca pelo valor atual (ex.: R$ 1.000), e ao mudar o valor todos os textos se atualizam sozinhos.</div></div>
+      <div class="abas" id="abasPag"></div>
+      <div id="listaSecoes"></div>
+    </section>
+
+    <!-- LINHAS DE PRODUTO -->
+    <section class="view" id="v-banners">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Banners</h1><p>Carrossel do topo da página inicial. Cada banner tem imagem, textos e até dois botões. Os banners trocam sozinhos a cada 7 segundos.</p></div></div>
+        <div class="acoes"><button class="btn neutro" onclick="addBanner()"><i class="fa-solid fa-plus"></i> Novo banner</button><button class="btn" onclick="salvarBanners()"><i class="fa-solid fa-floppy-disk"></i> Salvar banners</button></div></div>
+      <div class="aviso info" style="margin-bottom:14px"><i class="fa-solid fa-circle-info"></i><div>Padrão do banner: <b>1920 × 800 px · até 400 KB</b> (a imagem enviada é recortada nessa proporção e comprimida automaticamente). No título, use &lt;span&gt;…&lt;/span&gt; para destacar parte do texto na cor de destaque. Os selos abaixo do banner ficam em <b>Textos e seções › Início</b>.</div></div>
+      <div id="listaBanners"></div>
+    </section>
+
+    <section class="view" id="v-menu">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Menu e páginas</h1><p>Nome de cada página no menu e no rodapé, ordem, visibilidade e textos para o Google.</p></div></div>
+        <div class="acoes"><button class="btn neutro" onclick="restaurarMenu()"><i class="fa-solid fa-rotate-left"></i> Restaurar padrão</button><button class="btn" onclick="salvarMenu()"><i class="fa-solid fa-floppy-disk"></i> Salvar</button></div></div>
+      <div class="aviso info" style="margin-bottom:14px"><i class="fa-solid fa-circle-info"></i><div>Página oculta sai do menu, do rodapé e da navegação, e o endereço dela passa a abrir a página inicial. Para esconder só uma parte de uma página, use <b>Textos e seções</b>.</div></div>
+      <div id="listaMenu"></div>
+    </section>
+
+    <section class="view" id="v-inicio">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Galeria, depoimentos e vídeo</h1><p>Blocos de imagens e vídeo da página inicial.</p></div></div></div>
+      <div class="caixa">
+        <div class="cab-caixa"><div><h2>Galeria de trabalhos</h2><p class="desc" style="margin:0">Fotos da seção “Trabalhos realizados”.</p><small class="espec" id="especGaleria"></small></div><div style="display:flex;gap:8px"><button class="btn neutro" onclick="addFotoLista('galeria')"><i class="fa-solid fa-upload"></i> Adicionar foto</button><button class="btn" onclick="salvarLista('galeria')"><i class="fa-solid fa-floppy-disk"></i> Salvar</button></div></div>
+        <div class="grade-lista" id="listaGaleria"></div>
+      </div>
+      <div class="caixa">
+        <div class="cab-caixa"><div><h2>Depoimentos de clientes</h2><p class="desc" style="margin:0">Imagens dos depoimentos (prints de conversas, avaliações ou fotos de clientes) mostradas na página inicial. Sem imagens, a seção fica oculta no site.</p><small class="espec" id="especDepo"></small></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="vis"><span id="depoVisTxt">Visível</span> <span class="chave"><input type="checkbox" id="depoVisivel" onchange="LISTAS_VIS.depoimentos=this.checked;document.getElementById('depoVisTxt').textContent=this.checked?'Visível':'Oculta'"><span></span></span></label><button class="btn neutro" onclick="addFotoLista('depoimentos')"><i class="fa-solid fa-upload"></i> Adicionar depoimento</button><button class="btn" onclick="salvarLista('depoimentos')"><i class="fa-solid fa-floppy-disk"></i> Salvar</button></div></div>
+        <div class="grade-lista" id="listaDepoimentos"></div>
+      </div>
+      <div class="caixa">
+        <div class="cab-caixa"><div><h2>Vídeo</h2><p class="desc" style="margin:0">Link do YouTube, do Vimeo ou de um arquivo .mp4. Desligue para esconder a seção do vídeo no site.</p></div><div style="display:flex;gap:8px;align-items:center"><label class="vis"><span id="vidVisTxt">Visível no site</span> <span class="chave"><input type="checkbox" id="vidVisivel" onchange="document.getElementById('vidVisTxt').textContent=this.checked?'Visível no site':'Oculto no site'"><span></span></span></label><button class="btn" onclick="salvarVideo()"><i class="fa-solid fa-floppy-disk"></i> Salvar vídeo</button></div></div>
+        <div class="form-grade">
+          <div class="campo largo"><label>Link do vídeo</label><input type="text" id="vidUrl" placeholder="https://www.youtube.com/watch?v=..."></div>
+          <div class="campo"><label>Texto sobre a capa</label><input type="text" id="vidLegenda"></div>
+          <div class="campo"><label>Capa</label><div style="display:flex;gap:10px;align-items:center"><div class="mini-capa" id="vidCapa"></div><button class="btn neutro sm" onclick="trocarCapaVideo()"><i class="fa-solid fa-upload"></i> Enviar capa</button></div><small class="espec" id="especCapa"></small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMAGENS DO SITE -->
+    <section class="view" id="v-imagens">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Imagens do site</h1><p>Troque as fotos demonstrativas pelas fotos reais da empresa.</p></div></div></div>
+      <div class="grade-img" id="gradeImg"></div>
+    </section>
+
+    <!-- CALCULADORA -->
+    <section class="view" id="v-calculadora">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Calculadora de parede</h1><p>Medidas do rolo usadas no cálculo da página Produtos.</p></div></div>
+        <div class="acoes"><button class="btn" onclick="salvarCalc()"><i class="fa-solid fa-floppy-disk"></i> Salvar</button></div></div>
+      <div class="aviso alerta"><i class="fa-solid fa-circle-info"></i><div>Valores iniciais de referência (rolo de 0,53 × 10 m e 10% de perda). Confirme com o cliente as medidas reais dos rolos.</div></div>
+      <div class="caixa"><div class="grid-campos tres">
+        <div class="campo"><label>Largura do rolo (m)</label><input type="text" id="calcLarg" inputmode="decimal"></div>
+        <div class="campo"><label>Comprimento do rolo (m)</label><input type="text" id="calcComp" inputmode="decimal"></div>
+        <div class="campo"><label>Margem de perda (%)</label><input type="text" id="calcPerda" inputmode="decimal"><small>Recortes e encaixe de estampa.</small></div>
+      </div>
+      <h2 style="margin-top:20px">Categorias com o botão "Calcular rolos"</h2><p class="desc">O botão aparece na ficha dos produtos destas categorias.</p>
+      <div class="checks" id="calcCats"></div></div>
+    </section>
+
+    <!-- CONTATO -->
+    <section class="view" id="v-contato">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Contato, redes e rodapé</h1><p>Usados em todos os botões, rodapé, página Contato, políticas e mapas.</p></div></div>
+        <div class="acoes"><button class="btn" onclick="salvarContato()"><i class="fa-solid fa-floppy-disk"></i> Salvar</button></div></div>
+      <div class="caixa"><div class="grid-campos" id="formContato"></div></div>
+      <div class="aviso info"><i class="fa-solid fa-circle-info"></i><div>No rodapé, os links de navegação seguem o <a href="#menu">Menu e páginas</a>, e os textos (descrição da empresa, títulos das colunas e nome no copyright) ficam em <a href="#conteudo" onclick="pagAtual='geral'">Textos e seções › Topo, rodapé e cadastro</a>. As redes sociais preenchidas acima aparecem como ícones no rodapé.</div></div>
+    </section>
+
+    <!-- APARÊNCIA -->
+    <section class="view" id="v-aparencia">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Marca, logo e cores</h1><p>Identidade visual aplicada em todo o site.</p></div></div></div>
+      <div class="caixa">
+        <div class="cab-caixa"><div><h2>Nome da marca</h2><p class="desc" style="margin:0">Nome da empresa no site e no Google.</p></div><button class="btn" onclick="salvarMarca()"><i class="fa-solid fa-floppy-disk"></i> Salvar</button></div>
+        <div class="form-grade"><div class="campo"><label>Nome</label><input type="text" id="marcaNome" maxlength="40"><small>Usado no Google, nas abas do navegador e quando não houver logo.</small></div><div class="campo"><label>Linha abaixo do nome</label><input type="text" id="marcaSub" maxlength="40"><small>Ex.: Adesivos e Personalizados. Deixe vazio para não mostrar.</small></div></div>
+        <label class="vis" style="margin-top:12px;color:var(--texto)"><input type="checkbox" id="marcaAoLado"> Mostrar o nome ao lado do logo (deixe desmarcado quando o logo já tiver o nome escrito)</label>
+      </div>
+      <div class="caixa">
+        <h2>Logo</h2><p class="desc">Aparece no topo e no rodapé do site e no Portal de Pedidos. Padrão: <b>600 × 200 px (máximo) · até 100 KB · PNG com fundo transparente</b>. O arquivo enviado é ajustado automaticamente.</p>
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <div class="logo-prev" id="logoPrev"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="document.getElementById('arqLogo').click()"><i class="fa-solid fa-upload"></i> Enviar logo</button><button class="btn neutro" id="btnLogoPadrao" onclick="logoPadrao()"><i class="fa-solid fa-rotate-left"></i> Voltar ao logo padrão</button><button class="btn perigo" onclick="removerLogo()"><i class="fa-solid fa-trash"></i> Remover</button></div>
+        </div>
+      </div>
+      <div class="caixa">
+        <div class="cab-caixa"><div><h2>Cores</h2><p class="desc" style="margin:0">A prévia abaixo mostra o resultado.</p></div><button class="btn" onclick="salvarAparencia()"><i class="fa-solid fa-floppy-disk"></i> Salvar cores</button></div>
+        <div class="cores" id="cores"></div>
+        <div class="presets" id="presets"></div>
+        <div class="previa-cores" id="previaCores"></div>
+      </div>
+    </section>
+
+    <!-- INTEGRAÇÕES -->
+    <section class="view" id="v-integracoes">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Integrações</h1><p>Planilha do Google dos cadastros e chaves de acesso para ERPs (Shopping de Preços, Bling, Tiny...).</p></div></div>
+        <div class="acoes"><button class="btn" onclick="novaIntegracao()"><i class="fa-solid fa-key"></i> Nova chave de API</button></div></div>
+      <div class="caixa" id="caixaPlanilha">
+        <div class="cab-caixa"><div><h2><i class="fa-brands fa-google-drive"></i> Planilha do Google (cadastros do site)</h2><p class="desc" style="margin:0">Cada cadastro feito no site vira uma linha na planilha: data, nome, telefone, CPF/CNPJ, área de interesse e se os preços foram liberados.</p></div>
+          <label class="vis"><span id="plAtivoTxt">Ativa</span> <span class="chave"><input type="checkbox" id="plAtivo"><span></span></span></label></div>
+        <div class="form-grade">
+          <div class="campo largo"><label>URL do App da Web (Google Apps Script)</label><input type="text" id="plUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
+          <div class="campo"><label>Código secreto</label><input type="text" id="plSegredo" placeholder="O mesmo escrito no script"></div>
+          <div class="campo" style="justify-content:flex-end"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn neutro" onclick="testarPlanilha()"><i class="fa-solid fa-vial"></i> Testar envio</button><button class="btn" onclick="salvarPlanilha()"><i class="fa-solid fa-floppy-disk"></i> Salvar</button></div></div>
+        </div>
+        <details class="passos-planilha"><summary>Como criar a planilha e o App da Web (5 minutos)</summary>
+          <ol>
+            <li>Crie uma planilha no Google Planilhas com a conta da Casa Harmonia.</li>
+            <li>Na planilha, abra <b>Extensões › Apps Script</b>, apague o conteúdo e cole o código do botão abaixo.</li>
+            <li>No código, troque <code>TROQUE-ESTE-CODIGO</code> por um código só seu e escreva o mesmo código no campo “Código secreto” acima.</li>
+            <li>Clique em <b>Implantar › Nova implantação</b>, tipo <b>App da Web</b>, “Executar como: Eu” e “Quem pode acessar: Qualquer pessoa”. Autorize.</li>
+            <li>Copie o URL que termina em <code>/exec</code>, cole acima, clique em <b>Testar envio</b> e depois em <b>Salvar</b>.</li>
+          </ol>
+          <button class="btn neutro sm" onclick="copiarScriptPlanilha()"><i class="fa-regular fa-copy"></i> Copiar o código do script</button>
+        </details>
+      </div>
+      <div class="caixa" id="novaChave" style="display:none"></div>
+      <div class="caixa"><div class="tabela-wrap"><table><thead><tr><th>Sistema</th><th>Chave</th><th>Criada em</th><th>Último uso</th><th>Situação</th><th></th></tr></thead><tbody id="tbInteg"></tbody></table></div></div>
+      <div class="caixa doc-api" id="docApi"></div>
+    </section>
+
+    <!-- RASTREAMENTO -->
+    <section class="view" id="v-rastreamento">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Rastreamento</h1><p>Google Analytics, Google Tag Manager e Pixel da Meta.</p></div></div>
+        <div class="acoes"><button class="btn" onclick="salvarRastreamento()"><i class="fa-solid fa-floppy-disk"></i> Salvar</button></div></div>
+      <div class="aviso alerta"><i class="fa-solid fa-clock"></i><div><b>Configurar depois da aprovação do site.</b> Com o rastreamento ativo, o site mostra o aviso de cookies e só carrega os códigos depois que o visitante aceita (LGPD).</div></div>
+      <div class="caixa">
+        <div class="cab-caixa"><div><h2>Ativar rastreamento</h2></div><label class="chave"><input type="checkbox" id="rsAtivo"><span></span></label></div>
+        <div class="grid-campos">
+          <div class="campo"><label>Google Analytics 4 (ID de medição)</label><input type="text" id="rsGa4" placeholder="G-XXXXXXXXXX"></div>
+          <div class="campo"><label>Google Tag Manager (opcional)</label><input type="text" id="rsGtm" placeholder="GTM-XXXXXXX"></div>
+          <div class="campo"><label>Pixel da Meta</label><input type="text" id="rsPixel" placeholder="Somente números"></div>
+        </div>
+      </div>
+      <div class="caixa"><h2>Eventos enviados pelo site</h2><div class="tabela-wrap" style="margin-top:10px"><table><tbody>
+        <tr><td><b>cadastro_revendedor</b></td><td>Cadastro na Revenda Atacado ou no Dropshipping</td></tr>
+        <tr><td><b>pedido_atacado</b></td><td>Revendedor envia um pedido do atacado</td></tr>
+        <tr><td><b>orcamento_corporativo</b></td><td>Formulário de pedidos corporativos</td></tr>
+        <tr><td><b>contato</b></td><td>Formulário da página Contato</td></tr>
+        <tr><td><b>whatsapp_atacado / whatsapp_dropshipping</b></td><td>Cliques nos botões de WhatsApp de cada modalidade</td></tr>
+        <tr><td><b>exportar_planilha</b></td><td>Revendedor baixa a planilha de produtos</td></tr>
+      </tbody></table></div></div>
+    </section>
+
+    <!-- USUÁRIOS -->
+    <section class="view" id="v-usuarios">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Usuários e permissões</h1><p>O usuário master cadastra a equipe e escolhe quais áreas do painel cada pessoa pode usar.</p></div></div>
+        <div class="acoes"><button class="btn" onclick="editarUsuario(null)"><i class="fa-solid fa-user-plus"></i> Novo usuário</button></div></div>
+      <div class="aviso info" style="margin-bottom:14px"><i class="fa-solid fa-circle-info"></i><div><b>Master</b> acessa tudo, inclusive usuários, integrações, rastreamento e backup. Os demais usuários veem só as áreas marcadas para eles, e o banco de dados confere essas permissões a cada ação.</div></div>
+      <div class="caixa"><div class="tabela-wrap"><table><thead><tr><th>Nome</th><th>E-mail (login)</th><th>Acesso</th><th></th></tr></thead><tbody id="tbUsu"></tbody></table></div></div>
+    </section>
+
+    <!-- BACKUP -->
+    <section class="view" id="v-backup">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Backup</h1><p>Cópias de segurança extras, além do backup automático do Supabase.</p></div></div></div>
+      <div class="caixa"><h2>Baixar</h2><p class="desc">Guarde estes arquivos em local seguro.</p>
+        <div class="acoes" style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn neutro" onclick="exportarPlanilha()"><i class="fa-solid fa-file-excel"></i> Catálogo (Excel)</button>
+          <button class="btn neutro" onclick="exportarRevendedores()"><i class="fa-solid fa-users"></i> Revendedores (CSV)</button>
+          <button class="btn neutro" onclick="exportarPedidos()"><i class="fa-solid fa-cart-shopping"></i> Pedidos (CSV)</button>
+          <button class="btn neutro" onclick="baixarConteudo()"><i class="fa-solid fa-file-code"></i> Conteúdo do site (JSON)</button>
+        </div></div>
+      <div class="caixa"><h2>Restaurar conteúdo do site</h2><p class="desc">Envie um arquivo de conteúdo (JSON) baixado acima. Produtos são restaurados pela importação da planilha.</p>
+        <button class="btn neutro" onclick="document.getElementById('arqConteudo').click()"><i class="fa-solid fa-rotate-left"></i> Restaurar conteúdo</button></div>
+    </section>
+
+    <!-- MINHA CONTA -->
+    <section class="view" id="v-config">
+      <div class="barra-topo"><div class="tit-v"><div><h1>Minha conta</h1><p id="contaDesc"></p></div></div></div>
+      <div class="caixa">
+        <h2>Trocar minha senha</h2><p class="desc">Use pelo menos 8 caracteres.</p>
+        <div class="grid-campos"><div class="campo"><label>Nova senha</label><input type="password" id="novaSenha" autocomplete="new-password"></div><div class="campo"><label>Repita a nova senha</label><input type="password" id="novaSenha2" autocomplete="new-password"></div></div>
+        <button class="btn" style="margin-top:14px" onclick="trocarSenha()"><i class="fa-solid fa-key"></i> Salvar nova senha</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Modal produto -->
+<div class="modal" id="mProduto"><div class="modal-box grande"><button class="fechar" onclick="fecharModal('mProduto')"><i class="fa-solid fa-xmark"></i></button><div id="edProduto"></div></div></div>
+<!-- Modal importação -->
+<div class="modal" id="mImportar"><div class="modal-box"><button class="fechar" onclick="fecharModal('mImportar')"><i class="fa-solid fa-xmark"></i></button><div id="impConteudo"></div></div></div>
+<!-- Modal aprovar/criar login -->
+<div class="modal" id="mLiberar"><div class="modal-box peq">
+  <button class="fechar" onclick="fecharModal('mLiberar')"><i class="fa-solid fa-xmark"></i></button>
+  <h2 id="tituloLiberar">Aprovar e criar login</h2>
+  <p id="descLiberar" style="color:var(--suave);font-size:.86rem;margin-bottom:14px"></p>
+  <div class="campo" style="margin-bottom:12px"><label>Login (e-mail do revendedor)</label><input type="email" id="libEmail"></div>
+  <label class="vis" id="libManterBox" style="margin-bottom:10px;color:var(--texto)"><input type="checkbox" id="libManter" onchange="msgLogin()"> Manter a senha atual (o revendedor já tem login)</label>
+  <div class="campo" id="libSenhaBox"><label>Senha</label><div class="senha-box"><input type="text" id="libSenha"><button class="btn neutro" type="button" title="Gerar outra" onclick="document.getElementById('libSenha').value=gerarSenha();msgLogin()"><i class="fa-solid fa-rotate"></i></button></div></div>
+  <div class="msg-login" id="msgLogin"></div>
+  <div class="rodape-modal" style="flex-wrap:wrap"><button class="btn neutro" onclick="fecharModal('mLiberar')">Cancelar</button><button class="btn ok" onclick="confirmarLiberar(false)"><i class="fa-solid fa-check"></i> Aprovar</button><button class="btn" style="background:#25D366;border-color:#25D366" onclick="confirmarLiberar(true)"><i class="fa-brands fa-whatsapp"></i> Aprovar e enviar</button></div>
+</div></div>
+<!-- Modal novo revendedor -->
+<div class="modal" id="mNovoRev"><div class="modal-box">
+  <button class="fechar" onclick="fecharModal('mNovoRev')"><i class="fa-solid fa-xmark"></i></button>
+  <h2>Novo revendedor</h2>
+  <form id="formNovoRev" onsubmit="salvarNovoRev(event)">
+    <div class="grid-campos">
+      <div class="campo largo"><label>Modalidade</label><select name="tipo"><option value="atacado">Revenda Atacado</option><option value="dropshipping">Dropshipping</option></select></div>
+      <div class="campo"><label>Nome completo *</label><input type="text" name="nome" required></div>
+      <div class="campo"><label>Empresa / Loja *</label><input type="text" name="empresa" required></div>
+      <div class="campo"><label>CNPJ ou CPF *</label><input type="text" name="documento" required></div>
+      <div class="campo"><label>WhatsApp *</label><input type="text" name="whatsapp" required></div>
+      <div class="campo largo"><label>E-mail (será o login) *</label><input type="email" name="email" required></div>
+    </div>
+    <div class="rodape-modal"><button type="button" class="btn neutro" onclick="fecharModal('mNovoRev')">Cancelar</button><button class="btn" type="submit"><i class="fa-solid fa-arrow-right"></i> Continuar para o login</button></div>
+  </form>
+</div></div>
+<!-- Modal usuário -->
+<div class="modal" id="mUsuario"><div class="modal-box">
+  <button class="fechar" onclick="fecharModal('mUsuario')"><i class="fa-solid fa-xmark"></i></button>
+  <h2 id="tituloUsu">Novo usuário</h2>
+  <form onsubmit="salvarUsuario(event)" style="display:grid;gap:12px">
+    <div class="campo"><label>Nome</label><input type="text" name="nome" required></div>
+    <div class="campo"><label>E-mail (login)</label><input type="email" name="email" required autocapitalize="off"></div>
+    <label class="check-linha master-linha"><input type="checkbox" id="usuMaster" onchange="alternarMaster()"> <span><b>Usuário master</b><small>Acesso total, inclusive cadastrar outros usuários</small></span></label>
+    <div class="campo"><label>Áreas liberadas</label>
+      <div class="modelos-usu">Modelos: <button type="button" class="btn neutro sm" onclick="marcarModelo('comercial')">Comercial</button><button type="button" class="btn neutro sm" onclick="marcarModelo('cadastros')">Time de cadastros</button></div>
+      <div class="perms-usu" id="permsUsu"></div></div>
+    <div class="campo"><label>Senha</label><input type="text" name="senha" placeholder="Mínimo de 8 caracteres"><small id="dicaSenhaUsu"></small></div>
+    <div class="rodape-modal" style="margin-top:6px"><button type="button" class="btn neutro" onclick="fecharModal('mUsuario')">Cancelar</button><button class="btn" type="submit"><i class="fa-solid fa-floppy-disk"></i> Salvar</button></div>
+  </form>
+</div></div>
+<!-- Modal pedido -->
+<div class="modal" id="mCategoria"><div class="modal-box"><button class="fechar" onclick="fecharModal('mCategoria')"><i class="fa-solid fa-xmark"></i></button><div id="catConteudo"></div></div></div>
+<div class="modal" id="mPedido"><div class="modal-box"><button class="fechar" onclick="fecharModal('mPedido')"><i class="fa-solid fa-xmark"></i></button><div id="pedConteudo"></div></div></div>
+
+<input type="file" id="arqPlanilha" accept=".xlsx" hidden onchange="lerPlanilha(this)">
+<input type="file" id="arqLogo" accept="image/*" hidden onchange="enviarLogo(this)">
+<input type="file" id="arqSite" accept="image/*" hidden>
+<input type="file" id="arqConteudo" accept=".json,application/json" hidden onchange="restaurarConteudo(this)">
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/conteudo-padrao.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/sb.js"></script>
+<script src="js/planilha.js"></script>
+<script src="js/pdf-pedido.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
